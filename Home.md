@@ -110,6 +110,17 @@ def flatten_image(img):
     img_wide = img.reshape(1, s)
     return img_wide[0]
 
+def evaluate(classifier, test_set, correct_outputs):
+  right = 0
+  wrong = 0
+  predictions = classifier.predict(test_set)
+  for i in range(0, len(predictions)):
+    if predictions[i] == correct_outputs[i]:
+      right += 1
+    else:
+      wrong += 1
+  return right, wrong
+
 def shuffle_data(X, y):
   # horribly inefficient shuffling algorithm
   for i in range(0, len(y)*2):
@@ -139,8 +150,10 @@ First, look at the CONSTANTS section of the code.
 
 At the end of your code, put these two lines:
 
-`download_images(QUERIES[0], TAGS[0])`
-`download_images(QUERIES[1], TAGS[1])`
+```python
+download_images(QUERIES[0], TAGS[0])
+download_images(QUERIES[1], TAGS[1])
+```
 
 Then run the file.  This should download a bunch of images of black bears and polar bears and put them in your images directory.  
 
@@ -226,6 +239,9 @@ But the point is that the data now appears linearly separable!  This is great!  
 train a neural net (or even a single-layer perceptron network) to classify images of bears into polar bear/black bear 
 categories.
 
+**There is no need for PCA to reduce down to two dimensions, we could use any small number.  In most cases, two is
+too small, so replace `n_components=2` with `n_components=5`.
+
 **If the graph does not show a clear division between the red dots and the blue dots, let Prof Kirlin know.**
 
 ## Let's train a NN
@@ -235,7 +251,7 @@ Paste in this code:
 nn_trainer = MLPClassifier(solver='lbfgs', alpha=1e-5, hidden_layer_sizes=())
 labels_ints = [TAGS.index(x) for x in labels]
 classifier = nn_trainer.fit(X, labels_ints)
-print("Training and testing on same data: ", evaluate(classifier, X, labels_ints))
+print("Training and testing on same data:", evaluate(classifier, X, labels_ints))
 ```
 Run the code.  This makes a neural net that is trained on all of the images (all polar bears and all black bears).  It
 is tested on all the images as well.  You should see the `evaluate' line print the number of images classified correctly,
@@ -269,6 +285,16 @@ y_second_half = labels_ints[half_length:]
 # train on first half, test on second
 classifier = nn_trainer.fit(X_first_half, y_first_half)
 
-print("Train on first half, test on first half: ", evaluate(classifier, X_first_half, y_first_half))
-print("Train on first half, test on second half: ", evaluate(classifier, X_second_half, y_second_half))
+print("Train on first half, test on first half:", evaluate(classifier, X_first_half, y_first_half))
+print("Train on first half, test on second half:", evaluate(classifier, X_second_half, y_second_half))
 ```
+Run this code.  You should see pretty good accuracy on the training set (obviously because you trained on it), but the accuracy on the test set should be decent as well.
+
+## Repeating with different data
+I want you to repeat these steps with two image categories of your choice now.  Try to pick two categories of images that
+are easy to distinguish visually, but yet within the category, the objects all look similar. 
+
+Things to play around with
+- Image categories
+- `n_components` in PCA
+- Number of hidden layers and number of nodes in NN.
