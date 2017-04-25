@@ -298,3 +298,9 @@ Things to play around with
 - Image categories
 - `n_components` in PCA
 - Number of hidden layers and number of nodes in NN.
+
+Your goal is to pick two categories you like and get the NN classifier to do well.
+
+## Turning in
+
+Before you submit, show me your code running, then upload  it to Moodle.
