@@ -1,20 +1,18 @@
 # Machine learning lab with real data
 
-## Download Anaconda
-
 # Downloading Anaconda
 Anaconda is a Python distribution that comes with many more packages than the regular Python
 distribution you downloaded when you were in CS141.  
 
 1. Go to http://www.continuum.io/downloads.
-2. Download the Python 3.5 version of Anaconda.  For Windows, you probably want the 64-bit version.  For Mac, you probably want the graphical installer.
+2. Download the Python 3.6 version of Anaconda.  For Windows, you probably want the 64-bit version.  For Mac, you probably want the graphical installer.
 3. Install Anaconda. If you see any kind of message about adding Anaconda do your PATH, do it.  Do not panic if you don't see the message; it only shows up in certain situations.
 4. Get to a command line: 
  * **On Windows**, go to the Start Menu, look under the Anaconda section and choose "Anaconda Prompt."  At the command line, type `python --version`.  You should see the version of Python you have.
  * **On Mac**, from the Applications folder on the dock, choose "Terminal." At the command line, type `python --version`.  You should see the version of Python you have.
 6. If this all works, you may proceed to the next section.
 
-# Testing Spyder
+## Testing Spyder
 
 Spyder is an IDE that is more sophisticated than IDLE, which is the IDE you probably used in CS141.  
 
@@ -32,3 +30,245 @@ print("Hello world!")
 7. Save the file (File > Save) somewhere.
 7. Press F5 to run, or choose Run > Run File (just like IDLE).
 8. You should see the output in the IPython console in the bottom right area.
+
+## Make directories
+
+- Create a new directory somewhere on your computer to store your files for this lab.  On my computer, I called this directory `nnlab`.
+- Inside the `nnlab` folder, make a subfolder called `images`.
+- Inside the `nnlab` folder, make a subfolder called `good_images`.
+- In Spyder, create a new Python file and save it as `code.py`.
+
+## Getting ready to download images
+
+- We will begin by training a neural net to classify images of black bears and polar bears.
+- Paste the following code into your file:
+```python
+from bs4 import BeautifulSoup
+import requests
+import re
+import urllib
+import os
+import numpy as np
+from PIL import Image
+from sklearn.decomposition import PCA
+import pandas as pd
+import matplotlib.pyplot as plt
+import imghdr
+from sklearn.neural_network import MLPClassifier
+import random
+
+# constants
+QUERIES = ["black bear", "polar bear"]
+TAGS = ["blackbear", "polarbear"]
+IMG_DIR = "images"
+GOOD_IMG_DIR = "good_images"
+
+#setup a standard image size; this will distort some images but will get everything into the same shape
+STANDARD_SIZE = (200, 200)
+
+def get_soup(url):
+    return BeautifulSoup(requests.get(url).text, "lxml")
+    
+def download_images(query, tag):
+  url = "http://www.bing.com/images/search?q=" + query + \
+    "&qft=+filterui:color2-bw+filterui:imagesize-large&FORM=R5IR3"
+    
+  url = "https://www.bing.com/images/search?sp=-1&pq=bear&sc=8-4&sk=&cvid=154B4DF5DC3E49568666CF963F72ECDF&q=" + query + "&qft=+filterui:photo-photo&FORM=R5IR22"
+
+  soup = get_soup(url)
+  images = [a['src'] for a in soup.find_all("img", {"src": re.compile("mm.bing.net")})]
+            
+  for img in images:
+    raw_img = urllib.request.urlopen(img).read()
+    #i = Image.frombytes(raw_img)
+    extension = imghdr.what("", h=raw_img)
+    cntr = len([i for i in os.listdir("images") if tag in i]) + 1
+    f = open(IMG_DIR + "/" + tag + "_"+ str(cntr) + "." + extension, 'wb')
+    f.write(raw_img)
+    f.close()
+    
+
+def img_to_matrix(filename, verbose=False):
+    """
+    takes a filename and turns it into a numpy array of RGB pixels
+    """
+    img = Image.open(filename)
+    if verbose==True:
+        print("changing size from %s to %s" % (str(img.size), str(STANDARD_SIZE)))
+    img2 = img.resize(STANDARD_SIZE, Image.BILINEAR)
+    img3 = list(img2.getdata())
+    img4 = [list(x) for x in img3]
+    img5 = np.array(img4)
+    return img5
+
+def flatten_image(img):
+    """
+    takes in an (m, n) numpy array and flattens it 
+    into an array of shape (1, m * n)
+    """
+    s = img.shape[0] * img.shape[1]
+    img_wide = img.reshape(1, s)
+    return img_wide[0]
+
+def shuffle_data(X, y):
+  # horribly inefficient shuffling algorithm
+  for i in range(0, len(y)*2):
+    a = random.randint(0, len(y)-1)
+    b = random.randint(0, len(y)-1)
+    temp = X[a]
+    X[a] = X[b]
+    X[b] = temp
+    temp = y[a]
+    y[a] = y[b]
+    y[b] = temp
+
+```
+
+# Exploring the code
+First, look at the CONSTANTS section of the code.
+
+`QUERIES`: this stores an list of queries you would use in an image search engine to find images of a particular type.  We use Bing rather than Google only because it was easier to automatically download the results.
+
+`TAGS`: this stores a list of "tags," which should be short words that describe each type of query (don't use spaces).
+
+`IMG_DIR`: this stores the name of the folder where images should be downloaded.
+
+`GOOD_IMG_DIR`: this stores the name of the folder where we will move images after checking if they were downloaded correctly and are appropriate to use.
+
+## Doing the downloads
+
+At the end of your code, put these two lines:
+
+`download_images(QUERIES[0], TAGS[0])`
+`download_images(QUERIES[1], TAGS[1])`
+
+Then run the file.  This should download a bunch of images of black bears and polar bears and put them in your images directory.  
+
+Open all the images of black bears and make sure each one is a black bear.  Do the same for the polar bears.  If they are good, move all the images to the `good_images` directory.  If some of them are bad, ignore those and move the others.
+
+## Comment out the two lines that download images.  
+You can put them back later if you need to download other things.
+
+## Turning images into numbers
+
+Paste the following code at the end of your file:
+
+```python
+images = [GOOD_IMG_DIR + "/" + f for f in os.listdir(GOOD_IMG_DIR)]
+labels = [TAGS[0] if TAGS[0] in f.split('/')[-1] else TAGS[1] for f in images]
+shuffle_data(images, labels)
+data = []
+for image in images:
+    img = img_to_matrix(image)
+    img = flatten_image(img)
+    data.append(img)
+
+data = np.array(data)
+```
+
+This code:
+- makes a list of image file names called `images`.
+- makes a list of the correct labels (black bear/polar bear) for each image, based on the tag in the filename.
+- shuffles the two lists (keeping the correct labels with the right images) so that we don't have all the black bears
+first followed by all the polar bears.
+- squashes each image into a 200x200 pixel grid (so there will be some distortion).  Each pixel is represented by
+a tuple of RGB (red/green/blue) values between 0-255.
+- each image is then "flattened" into a single 1-dimensional array of 200 * 200 * 3 = 120,000 values.
+
+We store the data in a NumPy array.  NumPy is a numerical/scientific computing library for Python, part of the larger
+SciPy package.
+
+Type `data.shape` in the iPython window (lower right corner).
+```
+Out[128]: (56, 120000)
+```
+This shows you this is a 2-D array of 56 values.  Each value is itself an array of 120,000 integers.  This should make sense.
+
+Type `data[0]`
+
+```
+Out[127]: array([221, 221, 221, ..., 221, 221, 221])
+```
+This shows you the first image in the array (or its RGB values).
+
+## Manipulating the data
+
+So now we have 56 images, each one converted into an array of 120,000 values.  Our goal is to train a neural net to take
+an image as input and output a "1" or "0" depending on if the image is a black bear or polar bear.  The problem is
+that 120,000 different inputs to a neural net is way too many.  We can reduce the dimensionality of our data while
+still preserving a lot of the information through techniques called [dimensionality reduction](https://en.wikipedia.org/wiki/Dimensionality_reduction).  One algorithm for doing this is called PCA, or [principal
+component analysis](https://en.wikipedia.org/wiki/Principal_component_analysis).  Fortunately, SciPy has PCA built-in.
+
+# PCA
+
+PCA is an algorithm that reduces a n-dimensional data set (i.e, the data has n features) to an m-dimensional set, where
+n > m.  PCA tries to preserve as much of the "structure" of the data as possible.  For instance, we can use PCA to reduce
+our 120,000-dimensional data set to *TWO* dimensions.
+
+Paste this code at the end of the file:
+```python
+pca = PCA(n_components=2)
+X = pca.fit_transform(data)
+df = pd.DataFrame({"x": X[:, 0], "y": X[:, 1], "label":labels})
+colors = ["blue", "red"]
+for label, color in zip(df['label'].unique(), colors):
+    mask = df['label']==label
+    plt.scatter(df[mask]['x'], df[mask]['y'], c=color, label=label)
+plt.legend()
+plt.show()
+```
+
+Run the code.  You should see a graph appear that plots the polar bear and black pear images in two dimensions.  
+The scales on the axes are relatively meaningless, since these are the two dimensions that PCA has produced, which are
+aggregates of the "most important" dimensions in the original 120,000-dimensional data.
+
+But the point is that the data now appears linearly separable!  This is great!  This means it should be possible to 
+train a neural net (or even a single-layer perceptron network) to classify images of bears into polar bear/black bear 
+categories.
+
+**If the graph does not show a clear division between the red dots and the blue dots, let Prof Kirlin know.**
+
+## Let's train a NN
+
+Paste in this code:
+```python
+nn_trainer = MLPClassifier(solver='lbfgs', alpha=1e-5, hidden_layer_sizes=())
+labels_ints = [TAGS.index(x) for x in labels]
+classifier = nn_trainer.fit(X, labels_ints)
+print("Training and testing on same data: ", evaluate(classifier, X, labels_ints))
+```
+Run the code.  This makes a neural net that is trained on all of the images (all polar bears and all black bears).  It
+is tested on all the images as well.  You should see the `evaluate' line print the number of images classified correctly,
+and the number classified incorrectly.  This might very well be (56, 0) --- which means we classified everything
+correctly!  Note that the NN initializes weights randomly, so if you run this code a second time, you might get a different
+NN, with different weights, that might classify things differently.
+
+## What this code does
+The first line of the code makes a neural network with *no* hidden layer.  That's the `hidden_layer_sizes=()` part.
+If you want a NN with one hidden layer containing, for example, 5 nodes, you would use `hidden_layer_sizes=(5,)`.  Yes
+you need the comma.  If you want two hidden layers, use `hidden_layer_sizes=(5,5)`.  You can change those numbers to whatever you want.
+
+## Why this is bad
+
+It is normally considered a bad idea to train and test on exactly the same data.  This is like taking an exam in a class
+where you were told ahead of time exactly what the questions will be --- you can just memorize the answers and not actually
+*learn* anything.
+
+Instead, what we normally do is hold back some of our data to serve as a testing set that is independent of the training set.
+
+Paste in this code:
+```python
+# divide our data in half for training/testing
+data_length = X.shape[0]
+half_length = int(data_length / 2)
+X_first_half = X[:half_length]
+X_second_half = X[half_length:]
+y_first_half = labels_ints[:half_length]
+y_second_half = labels_ints[half_length:]
+
+# train on first half, test on second
+classifier = nn_trainer.fit(X_first_half, y_first_half)
+
+print("Train on first half, test on first half: ", evaluate(classifier, X_first_half, y_first_half))
+print("Train on first half, test on second half: ", evaluate(classifier, X_second_half, y_second_half))
+```
