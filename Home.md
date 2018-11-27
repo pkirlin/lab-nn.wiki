@@ -36,7 +36,7 @@ print("Hello world!")
 - Create a new directory somewhere on your computer to store your files for this lab.  Call the directory `nnlab` (for neural network lab).
 - Inside the `nnlab` folder, make a subfolder called `images`.
 - Inside the `nnlab` folder, make a subfolder called `good-images`.
-- Download the following file [link](https://raw.githubusercontent.com/hardikvasa/google-images-download/master/google_images_download/google_images_download.py) and save it as `googleimages.py` inside the `nnlab` folder.  You will not edit this file. 
+- Download the following file [link](https://raw.githubusercontent.com/hardikvasa/google-images-download/master/google_images_download/google_images_download.py) and save it as `google_images_download.py` inside the `nnlab` folder.  You will not edit this file. 
 - In Spyder, create a new Python file and save it as `code.py`.  This is where you will write your code for this lab.
 
 ## Getting ready to download images
@@ -44,7 +44,7 @@ print("Hello world!")
 - We will begin by training a neural net to classify images of black bears and polar bears.
 - Paste the following code into your file:
 ```python
-from googleimages import googleimagesdownload
+from google_images_download import googleimagesdownload
 from bs4 import BeautifulSoup
 import requests
 import re
