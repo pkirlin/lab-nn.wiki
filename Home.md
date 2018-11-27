@@ -35,8 +35,8 @@ print("Hello world!")
 
 - Create a new directory somewhere on your computer to store your files for this lab.  Call the directory `nnlab` (for neural network lab).
 - Inside the `nnlab` folder, make a subfolder called `images`.
-- Inside the `nnlab` folder, make a subfolder called `good_images`.
-- Download the following file [https://raw.githubusercontent.com/hardikvasa/google-images-download/master/google_images_download/google_images_download.py] and save it as `google_images.py` inside the `nnlab` folder. 
+- Inside the `nnlab` folder, make a subfolder called `good-images`.
+- Download the following file [link](https://raw.githubusercontent.com/hardikvasa/google-images-download/master/google_images_download/google_images_download.py) and save it as `google-images.py` inside the `nnlab` folder. 
 - In Spyder, create a new Python file and save it as `code.py`.
 
 ## Getting ready to download images
