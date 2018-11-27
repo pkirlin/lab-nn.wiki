@@ -4,8 +4,8 @@
 Anaconda is a Python distribution that comes with many more packages than the regular Python
 distribution you downloaded when you were in CS141.  
 
-1. Go to http://www.continuum.io/downloads.
-2. Download the Python 3.6 version of Anaconda.  For Windows, you probably want the 64-bit version.  For Mac, you probably want the graphical installer.
+1. Go to https://www.anaconda.com/download.
+2. Download the Python 3.7 version of Anaconda.  For Windows, you probably want the 64-bit version.  For Mac, you probably want the graphical installer.
 3. Install Anaconda. If you see any kind of message about adding Anaconda do your PATH, do it.  Do not panic if you don't see the message; it only shows up in certain situations.
 4. Get to a command line: 
  * **On Windows**, go to the Start Menu, look under the Anaconda section and choose "Anaconda Prompt."  At the command line, type `python --version`.  You should see the version of Python you have.
@@ -17,7 +17,7 @@ distribution you downloaded when you were in CS141.
 Spyder is an IDE that is more sophisticated than IDLE, which is the IDE you probably used in CS141.  
 
  1. **On Windows**, from the Start Menu, choose Anaconda, then Spyder.
- 2. **On Mac**, from the Applications menu on the dock, choose "Navigator."  From the screen that appears, find the icon for Spyder and choose "Launch."
+ 2. **On Mac**, from the Applications menu on the dock, choose "Anaconda Navigator."  From the screen that appears, find the icon for Spyder and choose "Launch."
  3. Spyder should open.
  4. Choose File > New file...
  5. Delete all the sample text that appears in the file.
@@ -33,9 +33,10 @@ print("Hello world!")
 
 ## Make directories
 
-- Create a new directory somewhere on your computer to store your files for this lab.  On my computer, I called this directory `nnlab`.
+- Create a new directory somewhere on your computer to store your files for this lab.  Call the directory `nnlab` (for neural network lab).
 - Inside the `nnlab` folder, make a subfolder called `images`.
 - Inside the `nnlab` folder, make a subfolder called `good_images`.
+- Download the following file [https://raw.githubusercontent.com/hardikvasa/google-images-download/master/google_images_download/google_images_download.py] and save it as `google_images.py` inside the `nnlab` folder. 
 - In Spyder, create a new Python file and save it as `code.py`.
 
 ## Getting ready to download images
