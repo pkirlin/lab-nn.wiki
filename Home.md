@@ -69,7 +69,7 @@ STANDARD_SIZE = (200, 200)
 def download_images(query, tag):
     settings = {}
     settings["keywords"] = query
-    settings["limit"] = 25   # how many images to download
+    settings["limit"] = 30   # how many images to download
     settings["output_directory"] = "images"
     settings["no_numbering"] = True
     settings["image_directory"] = tag
@@ -150,7 +150,7 @@ Then run the file.  This should download a bunch of images of black bears and po
 
 Open all the images of black bears and make sure each one is a black bear.  Do the same for the polar bears.  Delete any images that do not appear to be of black bears or polar bears, or which your computer can't open.
 
-## <font color=red>Comment out the two lines that download images.</font>
+## Comment out the two lines that download images.
 You can put them back later if you need to download other things.
 
 ## Turning images into numbers
@@ -158,8 +158,12 @@ You can put them back later if you need to download other things.
 Paste the following code at the end of your file:
 
 ```python
-images = [GOOD_IMG_DIR + "/" + f for f in os.listdir(GOOD_IMG_DIR)]
-labels = [TAGS[0] if TAGS[0] in f.split('/')[-1] else TAGS[1] for f in images]
+DIRS = [IMG_DIR + "/" + TAGS[0], IMG_DIR + "/" + TAGS[1]]
+tag0images = [DIRS[0] + "/" + f for f in os.listdir(DIRS[0]) if not f.startswith('.')]
+tag1images = [DIRS[1] + "/" + f for f in os.listdir(DIRS[1]) if not f.startswith('.')]
+images = tag0images + tag1images
+labels = [TAGS[0]] * len(tag0images) + [TAGS[1]] * len(tag1images)
+
 shuffle_data(images, labels)
 data = []
 for image in images:
@@ -186,7 +190,7 @@ Type `data.shape` in the iPython window (lower right corner).
 ```
 Out[128]: (56, 120000)
 ```
-This shows you this is a 2-D array of 56 values.  Each value is itself an array of 120,000 integers.  This should make sense.
+This shows you this is a 2-D array of with 56 rows and 120,000 columns.  There is one row for each image, so this might be different for you (but it should be around 60).  Each row represents a picture, which we know is 200-by-200 pixels (40,000 pixels per image), and each pixel contains 3 numbers (RGB), so that's 120,000 integers per image.
 
 Type `data[0]`
 
