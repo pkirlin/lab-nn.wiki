@@ -132,11 +132,10 @@ First, look at the CONSTANTS section of the code.
 
 `QUERIES`: this stores an list of queries you would use in an image search engine to find images of a particular type.  We use Bing rather than Google only because it was easier to automatically download the results.
 
-`TAGS`: this stores a list of "tags," which should be short words that describe each type of query (don't use spaces).
+`TAGS`: this stores a list of "tags," which should be short words that describe each type of query (don't use spaces, because whatever you put here will be used to make folders on your computer).
 
 `IMG_DIR`: this stores the name of the folder where images should be downloaded.
 
-`GOOD_IMG_DIR`: this stores the name of the folder where we will move images after checking if they were downloaded correctly and are appropriate to use.
 
 ## Doing the downloads
 
@@ -149,9 +148,9 @@ download_images(QUERIES[1], TAGS[1])
 
 Then run the file.  This should download a bunch of images of black bears and polar bears and put them in your images directory.  
 
-Open all the images of black bears and make sure each one is a black bear.  Do the same for the polar bears.  If they are good, move all the images to the `good_images` directory.  If some of them are bad, ignore those and move the others.
+Open all the images of black bears and make sure each one is a black bear.  Do the same for the polar bears.  Delete any images that do not appear to be of black bears or polar bears, or which your computer can't open.
 
-## Comment out the two lines that download images.  
+## <font color=red>Comment out the two lines that download images.</font>
 You can put them back later if you need to download other things.
 
 ## Turning images into numbers
