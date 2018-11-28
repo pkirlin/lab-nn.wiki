@@ -230,13 +230,8 @@ Run the code.  You should see a graph appear that plots the polar bear and black
 The scales on the axes are relatively meaningless, since these are the two dimensions that PCA has produced, which are
 aggregates of the "most important" dimensions in the original 120,000-dimensional data.
 
-But the point is that the data now appears (mostly) linearly separable!  This is great!  This means it should be possible to 
-train a neural net (or even a single-layer perceptron network) to classify images of bears into polar bear/black bear 
+But the point is that the data now appears (mostly) linearly separable!  This is great!  This means it should be possible to train a neural net (or even a single-layer perceptron network) to classify images of bears into polar bear/black bear 
 categories.
-
-**There is no need for PCA to reduce down to two dimensions, we could use any small number.  In most cases, two is
-too small, so replace `n_components=2` with `n_components=5`.  We used 2 here as an example so we could plot the data
-in two dimensions, but using a higher number will make the neural net easier to train.**
 
 **If the graph does not show a clear division between the red dots and the blue dots, let Prof Kirlin know.**
 
@@ -251,9 +246,8 @@ print("Training and testing on same data:", evaluate(classifier, X, labels_ints)
 ```
 Run the code.  This makes a neural net that is trained on all of the images (all polar bears and all black bears).  It
 is tested on all the images as well.  You should see the `evaluate' line print the number of images classified correctly,
-and the number classified incorrectly.  This might very well be (56, 0) --- which means we classified everything
-correctly!  Note that the NN initializes weights randomly, so if you run this code a second time, you might get a different
-NN, with different weights, that might classify things differently.
+and the number classified incorrectly. Note that the NN initializes weights randomly, so if you run this code a second time, you might get a different
+NN, with different weights, that might classify things differently.  **You should get very good results here (not too many incorrectly-classified images).  If your results are bad, just re-run the code, and it will probably get better results.**
 
 ## What this code does
 The first line of the code makes a neural network with *no* hidden layer.  That's the `hidden_layer_sizes=()` part.
