@@ -244,7 +244,7 @@ nn_trainer = MLPClassifier(solver='lbfgs', alpha=1e-5, hidden_layer_sizes=())
 labels_ints = [TAGS.index(x) for x in labels]
 classifier = nn_trainer.fit(X, labels_ints)
 print("Training and testing on same data (poor practice).")
-results = evaluate(classifier, X, labels_ints))
+results = evaluate(classifier, X, labels_ints)
 print("Number predicted correctly:", results[0])
 print("Number predicted incorrectly:", results[1])
 print("Accuracy: ", results[0] / (results[0] + results[1]))
