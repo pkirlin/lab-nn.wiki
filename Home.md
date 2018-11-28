@@ -188,20 +188,20 @@ SciPy package.
 
 Type `data.shape` in the iPython window (lower right corner).
 ```
-Out[128]: (56, 120000)
+Out[24]: (56, 120000)
 ```
 This shows you this is a 2-D array of with 56 rows and 120,000 columns.  There is one row for each image, so this might be different for you (but it should be around 60).  Each row represents a picture, which we know is 200-by-200 pixels (40,000 pixels per image), and each pixel contains 3 numbers (RGB), so that's 120,000 integers per image.
 
 Type `data[0]`
 
 ```
-Out[127]: array([221, 221, 221, ..., 221, 221, 221])
+Out[25]: array([130, 117,  53, ...,  85,  84,  46])
 ```
 This shows you the first image in the array (or its RGB values).
 
 ## Manipulating the data
 
-So now we have 56 images, each one converted into an array of 120,000 values.  Our goal is to train a neural net to take
+So now we have 60 or so images, each one converted into an array of 120,000 values.  Our goal is to train a neural net to take
 an image as input and output a "1" or "0" depending on if the image is a black bear or polar bear.  The problem is
 that 120,000 different inputs to a neural net is way too many.  We can reduce the dimensionality of our data while
 still preserving a lot of the information through techniques called [dimensionality reduction](https://en.wikipedia.org/wiki/Dimensionality_reduction).  One algorithm for doing this is called PCA, or [principal
@@ -230,7 +230,7 @@ Run the code.  You should see a graph appear that plots the polar bear and black
 The scales on the axes are relatively meaningless, since these are the two dimensions that PCA has produced, which are
 aggregates of the "most important" dimensions in the original 120,000-dimensional data.
 
-But the point is that the data now appears linearly separable!  This is great!  This means it should be possible to 
+But the point is that the data now appears (mostly) linearly separable!  This is great!  This means it should be possible to 
 train a neural net (or even a single-layer perceptron network) to classify images of bears into polar bear/black bear 
 categories.
 
