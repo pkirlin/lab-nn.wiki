@@ -45,16 +45,12 @@ print("Hello world!")
 - Paste the following code into your file:
 ```python
 from google_images_download import googleimagesdownload
-import requests
-import re
-import urllib
 import os
 import numpy as np
 from PIL import Image
 from sklearn.decomposition import PCA
 import pandas as pd
 import matplotlib.pyplot as plt
-import imghdr
 from sklearn.neural_network import MLPClassifier
 import random
 
