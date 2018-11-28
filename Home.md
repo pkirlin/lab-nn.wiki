@@ -264,6 +264,7 @@ Instead, what we normally do is hold back some of our data to serve as a testing
 
 Paste in this code:
 ```python
+
 # divide our data in half for training/testing
 data_length = X.shape[0]
 half_length = int(data_length / 2)
@@ -275,8 +276,17 @@ y_second_half = labels_ints[half_length:]
 # train on first half, test on second
 classifier = nn_trainer.fit(X_first_half, y_first_half)
 
-print("Train on first half, test on first half:", evaluate(classifier, X_first_half, y_first_half))
-print("Train on first half, test on second half:", evaluate(classifier, X_second_half, y_second_half))
+print("\nTraining on first half, testing on first half (poor practice).")
+results = evaluate(classifier, X_first_half, y_first_half)
+print("Number predicted correctly:", results[0])
+print("Number predicted incorrectly:", results[1])
+print("Accuracy: ", results[0] / (results[0] + results[1]))
+
+print("\nTraining on first half, testing on second half (good practice).")
+results = evaluate(classifier, X_second_half, y_second_half)
+print("Number predicted correctly:", results[0])
+print("Number predicted incorrectly:", results[1])
+print("Accuracy:", results[0] / (results[0] + results[1]))
 ```
 Run this code.  You should see pretty good accuracy on the training set (obviously because you trained on it), but the accuracy on the test set should be decent as well.
 
