@@ -243,7 +243,11 @@ Paste in this code:
 nn_trainer = MLPClassifier(solver='lbfgs', alpha=1e-5, hidden_layer_sizes=())
 labels_ints = [TAGS.index(x) for x in labels]
 classifier = nn_trainer.fit(X, labels_ints)
-print("Training and testing on same data (poor practice).", evaluate(classifier, X, labels_ints))
+print("Training and testing on same data (poor practice).")
+results = evaluate(classifier, X, labels_ints))
+print("Number predicted correctly:", results[0])
+print("Number predicted incorrectly:", results[1])
+print("Accuracy: ", results[0] / (results[0] + results[1]))
 ```
 Run the code.  This makes a neural net that is trained on all of the images (all polar bears and all black bears).  It
 is tested on all the images as well.  You should see the `evaluate' line print the number of images classified correctly,
