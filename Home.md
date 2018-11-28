@@ -235,7 +235,8 @@ train a neural net (or even a single-layer perceptron network) to classify image
 categories.
 
 **There is no need for PCA to reduce down to two dimensions, we could use any small number.  In most cases, two is
-too small, so replace `n_components=2` with `n_components=5`.
+too small, so replace `n_components=2` with `n_components=5`.  We used 2 here as an example so we could plot the data
+in two dimensions, but using a higher number will make the neural net easier to train.**
 
 **If the graph does not show a clear division between the red dots and the blue dots, let Prof Kirlin know.**
 
