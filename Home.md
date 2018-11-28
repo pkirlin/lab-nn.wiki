@@ -55,18 +55,24 @@ from sklearn.neural_network import MLPClassifier
 import random
 
 # constants
-QUERIES = ["black bear", "polar bear"]  # used in image searches
-TAGS = ["blackbear", "polarbear"]  # used in filenames (no spaces)
+QUERIES = ["polar bear", "black bear"]  # used in image searches
+TAGS = ["polarbear", "blackbear"]  # used in filenames (no spaces)
 IMG_DIR = "images"
 
 #setup a standard image size; this will distort some images but will get everything into the same shape
 STANDARD_SIZE = (200, 200)
 
 def download_images(query, tag):
+    if os.path.isdir(IMG_DIR + "/" + tag) and len([f for f in os.listdir(IMG_DIR + "/" + tag)]) >= 3:
+        print("It looks like you've already downloaded images for '" + query + "'.")
+        print("Skipping download.")
+        print("To re-download images, remove all images in the " + query + " folder.")
+        return
+    
     settings = {}
     settings["keywords"] = query
-    settings["limit"] = 30   # how many images to download
-    settings["output_directory"] = "images"
+    settings["limit"] = 25   # how many images to download
+    settings["output_directory"] = IMG_DIR
     settings["no_numbering"] = True
     settings["image_directory"] = tag
     settings["format"] = "jpg"
@@ -131,7 +137,6 @@ First, look at the CONSTANTS section of the code.
 `TAGS`: this stores a list of "tags," which should be short words that describe each type of query (don't use spaces, because whatever you put here will be used to make folders on your computer).
 
 `IMG_DIR`: this stores the name of the folder where images should be downloaded.
-
 
 ## Doing the downloads
 
