@@ -71,7 +71,7 @@ def download_images(query, tag):
     
     settings = {}
     settings["keywords"] = query
-    settings["limit"] = 25   # how many images to download
+    settings["limit"] = 30   # how many images to download
     settings["output_directory"] = IMG_DIR
     settings["no_numbering"] = True
     settings["image_directory"] = tag
