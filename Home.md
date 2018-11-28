@@ -45,7 +45,6 @@ print("Hello world!")
 - Paste the following code into your file:
 ```python
 from google_images_download import googleimagesdownload
-from bs4 import BeautifulSoup
 import requests
 import re
 import urllib
@@ -60,36 +59,28 @@ from sklearn.neural_network import MLPClassifier
 import random
 
 # constants
-QUERIES = ["black bear", "polar bear"]
-TAGS = ["blackbear", "polarbear"]
+QUERIES = ["black bear", "polar bear"]  # used in image searches
+TAGS = ["blackbear", "polarbear"]  # used in filenames (no spaces)
 IMG_DIR = "images"
-GOOD_IMG_DIR = "good_images"
 
 #setup a standard image size; this will distort some images but will get everything into the same shape
 STANDARD_SIZE = (200, 200)
 
-def get_soup(url):
-    return BeautifulSoup(requests.get(url).text, "lxml")
-    
 def download_images(query, tag):
-  url = "http://www.bing.com/images/search?q=" + query + \
-    "&qft=+filterui:color2-bw+filterui:imagesize-large&FORM=R5IR3"
+    settings = {}
+    settings["keywords"] = query
+    settings["limit"] = 25   # how many images to download
+    settings["output_directory"] = "images"
+    settings["no_numbering"] = True
+    settings["image_directory"] = tag
+    settings["format"] = "jpg"
+    settings["color_type"] = "full-color"
+    settings["size"] = "medium"
+    settings["type"] = "photo"
     
-  url = "https://www.bing.com/images/search?sp=-1&pq=bear&sc=8-4&sk=&cvid=154B4DF5DC3E49568666CF963F72ECDF&q=" + query + "&qft=+filterui:photo-photo&FORM=R5IR22"
-
-  soup = get_soup(url)
-  images = [a['src'] for a in soup.find_all("img", {"src": re.compile("mm.bing.net")})]
-            
-  for img in images:
-    raw_img = urllib.request.urlopen(img).read()
-    #i = Image.frombytes(raw_img)
-    extension = imghdr.what("", h=raw_img)
-    cntr = len([i for i in os.listdir("images") if tag in i]) + 1
-    f = open(IMG_DIR + "/" + tag + "_"+ str(cntr) + "." + extension, 'wb')
-    f.write(raw_img)
-    f.close()
+    downloader = googleimagesdownload()
+    downloader.download(settings)
     
-
 def img_to_matrix(filename, verbose=False):
     """
     takes a filename and turns it into a numpy array of RGB pixels
@@ -113,28 +104,27 @@ def flatten_image(img):
     return img_wide[0]
 
 def evaluate(classifier, test_set, correct_outputs):
-  right = 0
-  wrong = 0
-  predictions = classifier.predict(test_set)
-  for i in range(0, len(predictions)):
-    if predictions[i] == correct_outputs[i]:
-      right += 1
-    else:
-      wrong += 1
-  return right, wrong
+    right = 0
+    wrong = 0
+    predictions = classifier.predict(test_set)
+    for i in range(0, len(predictions)):
+        if predictions[i] == correct_outputs[i]:
+            right += 1
+        else:
+            wrong += 1
+    return right, wrong
 
 def shuffle_data(X, y):
-  # horribly inefficient shuffling algorithm
-  for i in range(0, len(y)*2):
-    a = random.randint(0, len(y)-1)
-    b = random.randint(0, len(y)-1)
-    temp = X[a]
-    X[a] = X[b]
-    X[b] = temp
-    temp = y[a]
-    y[a] = y[b]
-    y[b] = temp
-
+    # horribly inefficient shuffling algorithm
+    for i in range(0, len(y)*2):
+        a = random.randint(0, len(y)-1)
+        b = random.randint(0, len(y)-1)
+        temp = X[a]
+        X[a] = X[b]
+        X[b] = temp
+        temp = y[a]
+        y[a] = y[b]
+        y[b] = temp
 ```
 
 # Exploring the code
