@@ -35,8 +35,7 @@ print("Hello world!")
 
 - Create a new directory somewhere on your computer to store your files for this lab.  Call the directory `nnlab` (for neural network lab).
 - Inside the `nnlab` folder, make a subfolder called `images`.
-- Inside the `nnlab` folder, make a subfolder called `good-images`.
-- Download the following file [link](https://raw.githubusercontent.com/hardikvasa/google-images-download/master/google_images_download/google_images_download.py) and save it as `google_images_download.py` inside the `nnlab` folder.  You will not edit this file. 
+- Download the following file [**link**](https://raw.githubusercontent.com/hardikvasa/google-images-download/master/google_images_download/google_images_download.py) and save it as `google_images_download.py` inside the `nnlab` folder.  You will not edit this file. 
 - In Spyder, create a new Python file and save it as `code.py`.  This is where you will write your code for this lab.
 
 ## Getting ready to download images
@@ -132,11 +131,11 @@ def shuffle_data(X, y):
 # Exploring the code
 First, look at the CONSTANTS section of the code.
 
-`QUERIES`: this stores an list of queries you would use in an image search engine to find images of a particular type.  We use Bing rather than Google only because it was easier to automatically download the results.
+`QUERIES`: this stores an list of queries you would use in an image search engine to find images of a particular type.  These queries will be given to Google Images and the corresponding images automatically downloaded.
 
 `TAGS`: this stores a list of "tags," which should be short words that describe each type of query (don't use spaces, because whatever you put here will be used to make folders on your computer).
 
-`IMG_DIR`: this stores the name of the folder where images should be downloaded.
+`IMG_DIR`: this stores the name of the folder where the images should be downloaded.
 
 ## Doing the downloads
 
@@ -149,7 +148,7 @@ download_images(QUERIES[1], TAGS[1])
 
 Then run the file.  This should download a bunch of images of black bears and polar bears and put them in your images directory.  
 
-Open all the images of black bears and make sure each one is a black bear.  Do the same for the polar bears.  Delete any images that do not appear to be of black bears or polar bears, or which your computer can't open.
+**Open all the images of black bears and make sure each one is a black bear.  Do the same for the polar bears.  Delete any images that do not appear to be of black bears or polar bears, or which your computer can't open.**
 
 ## Comment out the two lines that download images.
 You can put them back later if you need to download other things.
