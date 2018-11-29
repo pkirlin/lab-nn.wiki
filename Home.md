@@ -150,9 +150,6 @@ Then run the file.  This should download a bunch of images of black bears and po
 
 **Open all the images of black bears and make sure each one is a black bear.  Do the same for the polar bears.  Delete any images that do not appear to be of black bears or polar bears, or which your computer can't open.**
 
-## Comment out the two lines that download images.
-You can put them back later if you need to download other things.
-
 ## Turning images into numbers
 
 Paste the following code at the end of your file:
