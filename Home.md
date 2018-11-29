@@ -146,7 +146,7 @@ download_images(QUERIES[0], TAGS[0])
 download_images(QUERIES[1], TAGS[1])
 ```
 
-Then run the file.  This should download a bunch of images of black bears and polar bears and put them in your images directory.  
+Then run the file.  This should download a bunch of images of black bears and polar bears and put them in your images directory.  By default, the code downloads 30 photos of each bear, but this can be changed in the `download_images` function.
 
 **Open all the images of black bears and make sure each one is a black bear.  Do the same for the polar bears.  Delete any images that do not appear to be of black bears or polar bears, or which your computer can't open.**
 
@@ -187,7 +187,7 @@ Type `data.shape` in the iPython window (lower right corner).
 ```
 Out[24]: (56, 120000)
 ```
-This shows you this is a 2-D array of with 56 rows and 120,000 columns.  There is one row for each image, so this might be different for you (but it should be around 60).  Each row represents a picture, which we know is 200-by-200 pixels (40,000 pixels per image), and each pixel contains 3 numbers (RGB), so that's 120,000 integers per image.
+This shows you this is a 2-D array of with 56 rows and 120,000 columns.  There is one row for each image, indicating there were 56 images in our data set.  (__This number might be different for you, because although we told Python to download 60 images total [30 bears of each type], you may have had to delete some that weren't bears or couldn't be opened.)__  Each row represents a picture, which we know is 200-by-200 pixels (40,000 pixels per image), and each pixel contains 3 numbers (RGB), so that's 120,000 integers per image.
 
 Type `data[0]`
 
