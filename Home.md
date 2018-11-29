@@ -82,6 +82,16 @@ def download_images(query, tag):
     downloader = googleimagesdownload()
     downloader.download(settings)
     
+    # make sure images can be loaded
+    imglist = [IMG_DIR + "/" + tag + "/" + f for f in os.listdir(IMG_DIR + "/" + tag) if not f.startswith('.')]
+    for img in imglist:
+        try:
+            Image.open(img)
+        except OSError:
+            print(img, "can't be opened--will delete.")
+            os.remove(img)
+    
+    
 def img_to_matrix(filename, verbose=False):
     """
     takes a filename and turns it into a numpy array of RGB pixels
