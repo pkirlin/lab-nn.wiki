@@ -1,49 +1,22 @@
 # Machine learning lab with real data
 
-# Downloading Anaconda
-Anaconda is a Python distribution that comes with many more packages than the regular Python
-distribution you downloaded when you were in CS141.  
 
-1. Go to https://www.anaconda.com/download.
-2. Download the Python 3.7 version of Anaconda.  For Windows, you probably want the 64-bit version.  For Mac, you probably want the graphical installer.
-3. Install Anaconda. If you see any kind of message about adding Anaconda do your PATH, do it.  Do not panic if you don't see the message; it only shows up in certain situations.
-4. Get to a command line: 
- * **On Windows**, go to the Start Menu, look under the Anaconda section and choose "Anaconda Prompt."  At the command line, type `python --version`.  You should see the version of Python you have.
- * **On Mac**, from the Applications folder on the dock, choose "Terminal." At the command line, type `python --version`.  You should see the version of Python you have.
-6. If this all works, you may proceed to the next section.
+## Setup
 
-## Testing Spyder
+I will give directions for running this lab through repl.it, but you should feel free to use whatever Python IDE you want.  If you're using something like PyCharm or Spyder, the packages you need are: numpy, pandas, sklearn, PIL, matplotlib, requests, progressbar.
 
-Spyder is an IDE that is more sophisticated than IDLE, which is the IDE you probably used in CS141.  
+- Go to [repl.it](http://repl.it), and make a new account.  Make a new Python repl.  (You can create a new Python repl by clicking [here](https://repl.it/languages/python3).)
 
- 1. **On Windows**, from the Start Menu, choose Anaconda, then Spyder.
- 2. **On Mac**, from the Applications menu on the dock, choose "Anaconda Navigator."  From the screen that appears, find the icon for Spyder and choose "Launch."
- 3. Spyder should open.
- 4. Choose File > New file...
- 5. Delete all the sample text that appears in the file.
- 6. Type in a simple hello world program:
-
-```python
-print("Hello world!")
-```
-
-7. Save the file (File > Save) somewhere.
-7. Press F5 to run, or choose Run > Run File (just like IDLE).
-8. You should see the output in the IPython console in the bottom right area.
-
-## Make directories
-
-- Create a new directory somewhere on your computer to store your files for this lab.  Call the directory `nnlab` (for neural network lab).
-- Inside the `nnlab` folder, make a subfolder called `images`.
-- Download the following file [**link**](https://raw.githubusercontent.com/hardikvasa/google-images-download/master/google_images_download/google_images_download.py) and save it as `google_images_download.py` inside the `nnlab` folder.  You will not edit this file. 
-- In Spyder, create a new Python file and save it as `code.py`.  This is where you will write your code for this lab.
+## Adding a second file
+- In repl.it, you will start with a blank `main.py` file.  The first thing we need to do is *add a second file*.  In the Files sidebar on the left, click "add file" (looks like a file with a plus sign).  Type in the name `image_downloader.py`.  Then paste into that file the following code at this [link](https://raw.githubusercontent.com/pkirlin/lab-nn/master/image_downloader.py).
 
 ## Getting ready to download images
 
 - We will begin by training a neural net to classify images of black bears and polar bears.
+- **Switch back to `main.py`.**
+
 - Paste the following code into your file:
 ```python
-from google_images_download import googleimagesdownload
 import os
 import numpy as np
 from PIL import Image
@@ -52,38 +25,31 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.neural_network import MLPClassifier
 import random
+from image_downloader import simple_image_download
 
 # constants
 QUERIES = ["polar bear", "black bear"]  # used in image searches
-TAGS = ["polarbear", "blackbear"]  # used in filenames (no spaces)
-IMG_DIR = "images"
+SUBDIRS = [s.replace(" ", "_") for s in QUERIES] # same as the queries, but no spaces
+IMG_DIR = "simple_images"
 
 #setup a standard image size; this will distort some images but will get everything into the same shape
 STANDARD_SIZE = (200, 200)
 
-def download_images(query, tag):
-    if os.path.isdir(IMG_DIR + "/" + tag) and len([f for f in os.listdir(IMG_DIR + "/" + tag)]) >= 3:
+def download_images(query):
+    subdir = query.replace(" ", "_")
+    if os.path.isdir(IMG_DIR + "/" + subdir) and len([f for f in os.listdir(IMG_DIR + "/" + subdir)]) >= 3:
         print("It looks like you've already downloaded images for '" + query + "'.")
-        print("Skipping download.")
-        print("To re-download images, remove all images in the " + query + " folder.")
+        print("  Skipping download.")
+        print("  To re-download images, remove all images in the " + query + " folder.")
         return
     
-    settings = {}
-    settings["keywords"] = query
-    settings["limit"] = 30   # how many images to download
-    settings["output_directory"] = IMG_DIR
-    settings["no_numbering"] = True
-    settings["image_directory"] = tag
-    settings["format"] = "jpg"
-    settings["color_type"] = "full-color"
-    settings["size"] = "medium"
-    settings["type"] = "photo"
-    
-    downloader = googleimagesdownload()
-    downloader.download(settings)
+    response = simple_image_download()
+    print("Downloading images for", query, "(might take 30 seconds)")
+    response.download(query, 30)
+    # print(response.urls(subdir, 30))
     
     # make sure images can be loaded
-    imglist = [IMG_DIR + "/" + tag + "/" + f for f in os.listdir(IMG_DIR + "/" + tag) if not f.startswith('.')]
+    imglist = [IMG_DIR + "/" + subdir + "/" + f for f in os.listdir(IMG_DIR + "/" + subdir) if not f.startswith('.')]
     for img in imglist:
         try:
             Image.open(img)
@@ -100,7 +66,7 @@ def img_to_matrix(filename, verbose=False):
     if verbose==True:
         print("changing size from %s to %s" % (str(img.size), str(STANDARD_SIZE)))
     img2 = img.resize(STANDARD_SIZE, Image.BILINEAR)
-    img3 = list(img2.getdata())
+    img3 = list(zip(list(img2.getdata(0)), list(img2.getdata(1)), list(img2.getdata(2))))
     img4 = [list(x) for x in img3]
     img5 = np.array(img4)
     return img5
@@ -141,9 +107,9 @@ def shuffle_data(X, y):
 # Exploring the code
 First, look at the CONSTANTS section of the code.
 
-`QUERIES`: this stores an list of queries you would use in an image search engine to find images of a particular type.  These queries will be given to Google Images and the corresponding images automatically downloaded.
+`QUERIES`: this stores a list of queries you would use in an image search engine to find images of a particular type.  These queries will be given to Google Images and the corresponding images automatically downloaded.
 
-`TAGS`: this stores a list of "tags," which should be short words that describe each type of query (don't use spaces, because whatever you put here will be used to make folders on your computer).
+`SUBDIRS`: this is just the queries with spaces replaced with underscores.  The downloaded images will go into these directories.
 
 `IMG_DIR`: this stores the name of the folder where the images should be downloaded.
 
@@ -152,8 +118,8 @@ First, look at the CONSTANTS section of the code.
 At the end of your code, put these two lines:
 
 ```python
-download_images(QUERIES[0], TAGS[0])
-download_images(QUERIES[1], TAGS[1])
+download_images(QUERIES[0])
+download_images(QUERIES[1])
 ```
 
 Then run the file.  This should download a bunch of images of black bears and polar bears and put them in your images directory.  By default, the code downloads 30 photos of each bear, but this can be changed in the `download_images` function.
@@ -165,20 +131,22 @@ Then run the file.  This should download a bunch of images of black bears and po
 Paste the following code at the end of your file:
 
 ```python
-DIRS = [IMG_DIR + "/" + TAGS[0], IMG_DIR + "/" + TAGS[1]]
+DIRS = [IMG_DIR + "/" + SUBDIRS[0], IMG_DIR + "/" + SUBDIRS[1]]
 tag0images = [DIRS[0] + "/" + f for f in os.listdir(DIRS[0]) if not f.startswith('.')]
 tag1images = [DIRS[1] + "/" + f for f in os.listdir(DIRS[1]) if not f.startswith('.')]
 images = tag0images + tag1images
-labels = [TAGS[0]] * len(tag0images) + [TAGS[1]] * len(tag1images)
+labels = [SUBDIRS[0]] * len(tag0images) + [SUBDIRS[1]] * len(tag1images)
 
+print("Transforming images into big arrays... (might take up to 30 seconds)")
 shuffle_data(images, labels)
 data = []
 for image in images:
     img = img_to_matrix(image)
     img = flatten_image(img)
     data.append(img)
-
 data = np.array(data)
+print("Shape of the data =", data.shape)
+print("First image as an array =", data[0])
 ```
 
 This code:
@@ -190,19 +158,18 @@ first followed by all the polar bears.
 a tuple of RGB (red/green/blue) values between 0-255.
 - each image is then "flattened" into a single 1-dimensional array of 200 * 200 * 3 = 120,000 values.
 
-We store the data in a NumPy array.  NumPy is a numerical/scientific computing library for Python, part of the larger
-SciPy package.
+We store the data in a NumPy array.  NumPy is a numerical/scientific computing library for Python.
 
-Type `data.shape` in the iPython window (lower right corner).
+Now run the code, and you should see:
 ```
-Out[24]: (56, 120000)
+Shape of the data = (60, 120000)
 ```
-This shows you this is a 2-D array of with 56 rows and 120,000 columns.  There is one row for each image, indicating there were 56 images in our data set.  (__This number might be different for you, because although we told Python to download 60 images total [30 bears of each type], you may have had to delete some that weren't bears or couldn't be opened.)__  Each row represents a picture, which we know is 200-by-200 pixels (40,000 pixels per image), and each pixel contains 3 numbers (RGB), so that's 120,000 integers per image.
+This shows you this is a 2-D array of with 60 rows and 120,000 columns.  There is one row for each image, indicating there were 60 images in our data set.  (__This number might be different for you, because although we told Python to download 60 images total [30 bears of each type], you may have had to delete some that weren't bears or couldn't be opened.)__  Each row represents a picture, which we know is 200-by-200 pixels (40,000 pixels per image), and each pixel contains 3 numbers (RGB), so that's 120,000 integers per image.
 
-Type `data[0]`
+Then you'll see:
 
 ```
-Out[25]: array([130, 117,  53, ...,  85,  84,  46])
+First image as an array = [ 87 114  63 ...  13 137 177]
 ```
 This shows you the first image in the array (or its RGB values).
 
@@ -212,7 +179,7 @@ So now we have 60 or so images, each one converted into an array of 120,000 valu
 an image as input and output a "1" or "0" depending on if the image is a black bear or polar bear.  The problem is
 that 120,000 different inputs to a neural net is way too many.  We can reduce the dimensionality of our data while
 still preserving a lot of the information through techniques called [dimensionality reduction](https://en.wikipedia.org/wiki/Dimensionality_reduction).  One algorithm for doing this is called PCA, or [principal
-component analysis](https://en.wikipedia.org/wiki/Principal_component_analysis).  Fortunately, SciPy has PCA built-in.
+component analysis](https://en.wikipedia.org/wiki/Principal_component_analysis).  Fortunately, NumPy has PCA built-in.
 
 # PCA
 
@@ -222,6 +189,7 @@ our 120,000-dimensional data set to *TWO* dimensions.
 
 Paste this code at the end of the file:
 ```python
+print("Running PCA...")
 pca = PCA(n_components=2)
 X = pca.fit_transform(data)
 df = pd.DataFrame({"x": X[:, 0], "y": X[:, 1], "label":labels})
@@ -230,10 +198,11 @@ for label, color in zip(df['label'].unique(), colors):
     mask = df['label']==label
     plt.scatter(df[mask]['x'], df[mask]['y'], c=color, label=label)
 plt.legend()
-plt.show()
+plt.savefig("plot.png")  # Can also replace with plt.show() if you're in PyCharm.
 ```
 
-Run the code.  You should see a graph appear that plots the polar bear and black pear images in two dimensions.  
+Run the code.  You should see a file appear called `plot.png` in the left column.  The plot illustrates
+the polar bear and black bear images, plotted by reducing the 120,000-dimensional data down to 2 dimensions.
 The scales on the axes are relatively meaningless, since these are the two dimensions that PCA has produced, which are
 aggregates of the "most important" dimensions in the original 120,000-dimensional data.
 
@@ -246,8 +215,9 @@ categories.
 
 Paste in this code:
 ```python
+print("Training a neural network...")
 nn_trainer = MLPClassifier(solver='lbfgs', alpha=1e-5, hidden_layer_sizes=())
-labels_ints = [TAGS.index(x) for x in labels]
+labels_ints = [SUBDIRS.index(x) for x in labels]
 classifier = nn_trainer.fit(X, labels_ints)
 print("Training and testing on same data (poor practice).")
 results = evaluate(classifier, X, labels_ints)
@@ -259,6 +229,9 @@ Run the code.  This makes a neural net that is trained on all of the images (all
 is tested on all the images as well.  You should see the `evaluate' line print the number of images classified correctly,
 and the number classified incorrectly. Note that the NN initializes weights randomly, so if you run this code a second time, you might get a different
 NN, with different weights, that might classify things differently.  **You should get very good results here (not too many incorrectly-classified images).  If your results are bad, just re-run the code, and it will probably get better results.**
+
+If you get an error about `ConvergenceWarning: lbfgs failed to converge (status=2):
+ABNORMAL_TERMINATION_IN_LNSRCH`, try re-running the code until it goes away.  :-)
 
 ## What this code does
 The first line of the code makes a neural network with *no* hidden layer.  That's the `hidden_layer_sizes=()` part.
@@ -311,7 +284,3 @@ Things to play around with
 - Number of hidden layers and number of nodes in NN.
 
 Your goal is to pick two categories you like and get the NN classifier to do well.
-
-## Turning in
-
-Before you submit, show me your code running, then upload  it to Moodle.
